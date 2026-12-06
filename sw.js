@@ -1,5 +1,5 @@
 // BorrowIt service worker: app shell works offline, photos and libraries are cached.
-const VERSION = 'borrowit-v1';
+const VERSION = 'borrowit-v2';
 const SHELL = [
   './',
   './index.html',
@@ -21,6 +21,7 @@ const SHELL = [
   "./js/config.js",
   "./js/icons.js",
   "./js/idb.js",
+  "./js/install.js",
   "./js/logic.js",
   "./js/nav.js",
   "./js/screens/auth.js",

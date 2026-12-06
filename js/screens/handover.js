@@ -4,9 +4,11 @@ import { store, photoUrl, uploadPhoto } from '../store.js';
 import { booking, item, user, roleIn, other, checklistOf, entriesOf, checklistFor, checklistComplete } from '../logic.js';
 import { notice, toast, lightbox, empty, avatar } from '../ui.js';
 import { codesFor, matchCode, setEntry, confirmChecklist } from '../actions.js';
+import { refresh } from '../nav.js';
 
 const COND = [['good', 'Good'], ['minor', 'Minor wear'], ['damaged', 'Damaged']];
 const busy = new Set();
+const forceChecklist = new Set(); // offline: the other phone's code status can't arrive yet
 
 function offlineBanner() {
   if (store.mode === 'local') return '';
@@ -20,15 +22,19 @@ function codeStep(b, phase, role) {
   const o = other(b); const first = o.display_name.split(' ')[0];
   const c = checklistOf(b, phase);
   const theyMatched = role === 'owner' ? c.borrower_matched : c.owner_matched;
+  const iMatched = role === 'owner' ? c.owner_matched : c.borrower_matched;
   return `<div class="card">
       <div class="row">${icon('key', 22)}<h3>Step 1: Swap codes in person</h3></div>
       <p class="small sub mt8">This proves you're both really there. Read your code out loud to ${esc(first)}, then type the code ${esc(first)} reads to you. It works without internet.</p>
       <div class="code-box mt16"><div class="tiny semi" style="color:var(--teal-d)">YOUR CODE, SHOW OR READ IT TO ${esc(first.toUpperCase())}</div><div class="code-big mt4">${esc(mine.slice(0, 3))} ${esc(mine.slice(3))}</div></div>
+      ${iMatched ? `<div class="party ok mt16">${icon('checkCircle', 18)}You entered ${esc(first)}'s code</div>` : `
       <div class="field mt16" style="margin-bottom:0"><label for="code">${esc(first)}'s code</label>
         <div class="otp" id="otpwrap"><input class="input" id="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="6 digits" style="width:100%;height:58px;font-size:26px;font-weight:900;letter-spacing:10px;text-align:center"></div>
         <div class="err-text hidden" id="codeerr">That code doesn't match. Ask ${esc(first)} to read it again.</div></div>
-      <button class="btn primary block mt16" id="match">${icon('check', 18)}Confirm code</button>
+      <button class="btn primary block mt16" id="match">${icon('check', 18)}Confirm code</button>`}
       <div class="party mt12 ${theyMatched ? 'ok' : ''}">${icon(theyMatched ? 'checkCircle' : 'clock', 18)}${theyMatched ? `${esc(first)} entered your code` : `Waiting for ${esc(first)} to enter your code`}</div>
+      ${iMatched && !theyMatched ? `<p class="tiny muted mt8 center">Keep this screen open. The checklist opens for both of you once ${esc(first)} has entered your code.</p>
+        ${!navigator.onLine || store.mode === 'offline-cache' ? `<button class="btn soft block mt8" id="offcont">${icon('wifiOff', 16)}No signal? ${esc(first)} has entered my code, continue</button>` : ''}` : ''}
     </div>`;
 }
 
@@ -97,7 +103,8 @@ export const screen = {
     if (!both && ((phase === 'handover' && b.status !== 'approved') || (phase === 'return' && b.status !== 'active'))) {
       return { title, html: `<div class="page">${empty('info', 'This step is not open', `The booking is ${b.status}.`, `<a class="btn primary" href="#/booking/${b.id}">Back to booking</a>`)}</div>` };
     }
-    const matched = role === 'owner' ? c.owner_matched : c.borrower_matched;
+    const iMatched = role === 'owner' ? c.owner_matched : c.borrower_matched;
+    const matched = (c.owner_matched && c.borrower_matched) || (iMatched && forceChecklist.has(b.id + phase)); // codes stay visible until both people have entered them
     let body;
     if (finished) body = doneStep(b, phase);
     else if (both) body = `<div class="card center"><div class="scan"><div class="spin"></div>${icon('refresh', 40)}</div><h2>Finishing up</h2><p class="small muted mt4">Waiting for the owner's app to confirm. This needs a connection on at least one phone.</p></div>`;
@@ -110,6 +117,8 @@ export const screen = {
   bind(el, { id, phase }) {
     const b = booking(id); if (!b) return; const role = roleIn(b);
     el.querySelectorAll('[data-zoom]').forEach((im) => im.onclick = () => lightbox(im.dataset.zoom));
+    const off = el.querySelector('#offcont');
+    if (off) off.onclick = () => { forceChecklist.add(b.id + phase); refresh(); };
     const code = el.querySelector('#code');
     const match = el.querySelector('#match');
     if (code && match) {

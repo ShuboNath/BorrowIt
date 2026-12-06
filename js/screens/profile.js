@@ -7,6 +7,7 @@ import { addPaymentAccount, removePaymentAccount, updateProfile, deleteAccount, 
 import { reportSheet } from './item.js';
 import { AREAS } from './auth.js';
 import { go } from '../nav.js';
+import { canOfferInstall } from '../install.js';
 
 function reviewList(uid, max = 50) {
   const rs = userReviews(uid).slice(0, max);
@@ -50,6 +51,7 @@ export const screen = {
           ${row('#/lend', 'box', 'Your listings')}
           ${row('#/blocked', 'slash', 'Blocked users')}`}
           ${row('#/privacy', 'lock', 'Privacy and your data')}
+          ${canOfferInstall() ? `<a class="li" href="#" data-install>${icon('plusCircle', 20)}<span class="grow semi">Add BorrowIt to home screen</span>${icon('right', 18, 'chev')}</a>` : ''}
         </div>
         ${!isSupport ? `<div class="card mt16"><h3>Reviews about you</h3>${reviewList(u.id, 5)}</div>` : ''}
         <button class="btn block mt16" id="logout">${icon('logout', 18)}Sign out</button>
@@ -122,7 +124,6 @@ export const payments = {
         <div class="card"><div class="row between"><h3>${icon('bank', 20)} Bank account</h3><button class="btn soft sm" id="addbank">${icon('plus', 16)}Add bank</button></div>
           <p class="tiny muted mt4">Where your rental payouts go.</p>
           ${banks.length ? `<div class="col mt12">${banks.map((c) => `<div class="row party">${icon('bank', 20)}<span class="grow">${esc(c.brand)}, account ending ${esc(c.last4)}</span><button class="iconbtn" data-del="${c.id}" aria-label="Remove">${icon('trash', 18)}</button></div>`).join('')}</div>` : '<p class="small muted mt12">No bank account yet.</p>'}</div>
-        <div class="mt12">${notice('teal', 'lock', 'BorrowIt never stores full card or bank numbers. Only the last digits are kept to help you recognise them.')}</div>
       </div>`,
     };
   },

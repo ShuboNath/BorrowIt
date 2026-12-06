@@ -5,6 +5,7 @@ import { toast, statusBar, avatar } from './ui.js';
 import { unreadMessages, unreadNotifications, myBookings, needsAction } from './logic.js';
 import { reconcile } from './actions.js';
 import { go, setRenderer } from './nav.js';
+import './install.js';
 
 import * as auth from './screens/auth.js';
 import * as verify from './screens/verify.js';

@@ -4,6 +4,7 @@
   "description": "Borrow and rent items from verified neighbours.",
   "start_url": "./index.html",
   "scope": "./",
+  "id": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#FFFFFF",

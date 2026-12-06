@@ -4,6 +4,7 @@ import { me, all } from '../store.js';
 import { visibleItems, user, distanceTo, isRangeFree, isVerified } from '../logic.js';
 import { itemCard, empty, sheet, sheetHead } from '../ui.js';
 import { refresh } from '../nav.js';
+import { installBanner } from '../install.js';
 
 const F = { q: '', cat: 'all', mode: 'all', sort: 'newest', dist: 0, from: '', to: '' };
 
@@ -39,6 +40,7 @@ export const screen = {
     return {
       html: `<div class="page wide">
         ${hero}
+        ${installBanner()}
         <form class="searchbar mt16" id="sf">${icon('search', 20)}<input id="q" type="search" placeholder="Search drills, cameras, calculators" value="${esc(F.q)}" enterkeyhint="search">
           <button type="button" class="iconbtn" id="filters" aria-label="Filters" style="color:var(--teal)">${icon('sliders', 20)}${activeFilters() ? `<span class="dot" style="border-color:#fff">${activeFilters()}</span>` : ''}</button></form>
         <div class="chips mt12">

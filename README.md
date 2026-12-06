@@ -2,7 +2,7 @@
 
 BorrowIt is a trusted peer-to-peer marketplace for borrowing and renting items from verified neighbours in Montreal. It's a clickable prototype for SOEN 6841, built as a Progressive Web App (PWA). The front end is plain HTML, CSS and JavaScript, and Supabase provides the database, photo storage and live sync.
 
-The same link works on a phone, a tablet or a PC. On a phone you can choose **Add to Home Screen** to install it as an app.
+The same link works on a phone, a tablet or a PC. It can be installed with its own icon: tap **Install** on the home screen banner, or **Profile > Add BorrowIt to home screen**. Android and PC Chrome or Edge show the install dialog directly. On an iPhone the app shows the steps (in Safari: **Share**, then **Add to Home Screen**).
 
 > This is a prototype. No real money moves, and no real identity documents should ever be used. The ID check, cards and bank accounts are simulated.
 
